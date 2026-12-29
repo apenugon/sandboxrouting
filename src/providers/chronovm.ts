@@ -86,8 +86,6 @@ export const chronovmProvider = defineProvider({
     name: "ChronoVM",
     homepage: "https://chronovm.com",
     env: ["CHRONOVM_API_KEY"],
-    // Create takes no variables, so the router adds them to every command (info.envAtCreate).
-    envAtCreate: false,
     capabilities: ["pause", "snapshot", "fileList"],
     isolation: "vm",
     maxTimeoutSec: 30 * 86400,
@@ -113,7 +111,7 @@ export const chronovmProvider = defineProvider({
     const id = sbrName(spec);
     const r = await httpJson<{ vm_id?: string; sandbox_id?: string }>(`${base(ctx)}/edge/v1/sandboxes`, {
       headers: auth(ctx),
-      body: { template, vcpus, mem_mib: memMib },
+      body: { template, vcpus, mem_mib: memMib, ...(Object.keys(spec.env).length ? { env: spec.env } : {}) },
       timeoutMs: 180_000,
     });
     const sandboxId = String(r.vm_id ?? r.sandbox_id ?? id);
